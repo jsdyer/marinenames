@@ -1,14 +1,23 @@
 {
   "id": "marinenames",
   "title": "Marine Names",
-  "description": "Resolve marine scientific names, inspect their taxonomy and follow reported distributions and sources.",
+  "description": "Compare an octopus with a clam, discover which whales are dolphins and trace older names in the World Register of Marine Species.",
   "category": "places",
   "tags": [
     "marine",
     "taxonomy",
     "species",
     "coastal",
-    "names"
+    "names",
+    "orca",
+    "octopus",
+    "Dungeness crab",
+    "salmon",
+    "whales",
+    "marine biology",
+    "family tree",
+    "shellfish",
+    "WoRMS"
   ],
   "icon": "map",
   "url": "/marinenames/",
@@ -17,6 +26,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Look up WoRMS scientific names live or inspect dated coastal reference records."
+    "detail": "Compare dated WoRMS classifications by common name. Open either record for other names, reported places and sources, or search the register live."
   }
 }

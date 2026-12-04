@@ -70,3 +70,17 @@ export function createClient(config, fetcher=fetch, wait=ms => new Promise(resol
     finally {clearTimeout(timer);}
   };
 }
+
+// Match the most specific shared entry by register identifier.
+// A common name or spelling alone does not establish a match.
+export function sharedGroup(left,right) {
+  const ids=new Set(lineage(right).map(x=>x.id).filter(Number.isSafeInteger));
+  return lineage(left).reverse().find(x=>ids.has(x.id)&&x.name!=='Biota')||null;
+}
+
+export function matchesName(entry,query,alias='') {
+  const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-\s]+/g,' ').trim();
+  const r=entry.record;
+  const text=fold([entry.label,alias,r.scientificname,r.valid_name,r.AphiaID,r.family].join(' '));
+  return fold(query).split(' ').every(term=>text.includes(term));
+}

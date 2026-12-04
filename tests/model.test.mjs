@@ -1,11 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {API, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, safeURL, normalizeConfig, validateCapture, csv, createClient} from '../web/model.mjs';
+import {matchesName,sharedGroup,API, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, safeURL, normalizeConfig, validateCapture, csv, createClient} from '../web/model.mjs';
 const config=JSON.parse(readFileSync(new URL('../web/config.json',import.meta.url)));
 const manifest=JSON.parse(readFileSync(new URL('../web/data/index.json',import.meta.url)));
 const sample=JSON.parse(readFileSync(new URL('../web/'+manifest.captures[0].file.slice(2),import.meta.url)));
 
+if(sample.schemaVersion===2){
+ const dir=new URL('../web/'+manifest.captures[0].file.slice(2,-5)+'/',import.meta.url);
+ sample.records=sample.records.map(e=>JSON.parse(readFileSync(new URL(e.record.AphiaID+'.json',dir))));
+ sample.schemaVersion=1;
+}
+test('common names and aliases match only the displayed reference fields',()=>{
+ const e={label:'Soft-shell clam',record:{scientificname:'Mya arenaria',AphiaID:42}};
+ assert.ok(matchesName(e,'soft shell'));
+ assert.ok(matchesName(e,'MYA 42'));
+ assert.ok(matchesName(e,'steamer','steamer'));
+ assert.ok(!matchesName(e,'octopus'));
+});
+test('shared classes use the deepest matching identifier, including intermediate ranks',()=>{
+ const n=(id,child)=>({AphiaID:id,scientificname:'group',child});
+ assert.equal(sharedGroup(n(1,n(2,n(3))),n(1,n(2,n(4)))).id,2);
+ assert.equal(sharedGroup(n(1),n(2)),null);
+ assert.equal(sharedGroup(null,n(2)),null);
+});
 test('scientific names are encoded and unrestricted by the starting list',()=>{
  assert.equal(searchPath('  Crassostrea gigas  '), 'AphiaRecordsByName/Crassostrea%20gigas?like=false&marine_only=true&extant_only=false&offset=1');
  assert.equal(searchPath('140480'),'AphiaRecordByAphiaID/140480');
@@ -57,6 +75,6 @@ test('API client treats HTTP errors and HTML challenges as failures',async()=>{
 test('API requests omit credentials, keep keys out and use official endpoints',async()=>{
  let called;
  const client=createClient(config,async(url,options)=>{called={url,options};return{ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>sample.records[0].record};});
- const record=await client('AphiaRecordByAphiaID/140480');assert.equal(record.AphiaID,140480);assert.equal(called.url,API+'AphiaRecordByAphiaID/140480');assert.equal(called.options.credentials,'omit');assert.equal(called.options.referrerPolicy,'no-referrer');
+ const id=sample.records[0].record.AphiaID; const record=await client('AphiaRecordByAphiaID/'+id);assert.equal(record.AphiaID,id);assert.equal(called.url,API+'AphiaRecordByAphiaID/'+id);assert.equal(called.options.credentials,'omit');assert.equal(called.options.referrerPolicy,'no-referrer');
  await assert.rejects(client('https://elsewhere.invalid/'),/Unsupported/);
 });

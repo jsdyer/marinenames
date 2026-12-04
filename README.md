@@ -7,10 +7,14 @@ A coastal reference desk for scientific names. Look up any scientific name or Ap
 **Repository:** https://github.com/jsdyer/marinenames
 
 <!-- coolcode:guide -->
-Search any scientific name or AphiaID; enable prefix matching to explore a genus and load additional pages. Four dated coastal examples open immediately, and are starting points rather than a search restriction. The record distinguishes accepted names from synonyms and alternative representations. It shows the source’s modification date separately from the retrieval date; synonyms are current relationships, not a historical change timeline. Distribution records are incomplete and do not establish present-day occurrence. Download the selected record as JSON or its name fields as CSV; import an earlier JSON export locally. Expand saved coverage in `web/config.json`, run `python3 scripts/refresh.py`, then commit the new capture, manifest and configuration. No registration or API key is required.
+Pick two familiar marine names or try Surprise me. The diagram finds the most specific group that appears in both saved classifications. Try the two Dungeness crab names to see how an older name leads to the same accepted species. Copy a link to your pair, open either record or search the full register by scientific name or AphiaID. Reported places are incomplete and cannot confirm where a species lives today.
 <!-- /coolcode:guide -->
 
 ## Use the tool
+
+- Begin with the comparison. The December 4, 2026 edition has 23 name records for 21 accepted species, including earlier names for the Dungeness crab and giant Pacific octopus. The five questions are editorial introductions. The common labels are aids to browsing and can vary by region.
+- Choose any pair. The diagram matches numeric WoRMS identifiers along the classification paths and displays the most specific shared group below the root. It uses the accepted record when that record is on the same shelf. This is a taxonomic comparison. It does not estimate genetic distance or when groups diverged. Open either side to read its full classification and linked evidence.
+- **Copy pair link** includes only the two public record IDs and the saved edition. Common-name filtering searches the list on screen, including configured aliases. The full live register accepts scientific names or IDs.
 
 - Enter a scientific name, such as `Mytilus edulis`, or a positive numeric AphiaID. Exact matching is the default. Prefix search is explicit, rather than firing requests as you type.
 - Marine-only and living-only filters apply to name searches. An AphiaID directly retrieves that record regardless of these name-search filters.
@@ -26,10 +30,13 @@ Search any scientific name or AphiaID; enable prefix matching to explore a genus
    {"name": "Patella vulgata", "label": "Common limpet"}
    ```
    `label` is your optional shelf label, not a new taxonomic claim. Any number of selected names can be configured; use a small personal selection, not a whole-register harvest. Arbitrary visitor searches already work without editing this list.
+   Add an optional `alias` to help common-name searches. Each optional `pairs` item takes two scientific names in `names`, a `question` button label and a short `hint`. A pair appears only when both names occur in the chosen edition.
 2. The same config holds `marineOnly`, `extantOnly`, `timeoutMs`, `requestGapMs` and `maxImportBytes`. Request spacing has a minimum of 1,000 ms as a conservative application choice, not a claimed WoRMS rate allowance. The documented provider page does not publish a numeric API quota. The API base is validated against the official HTTPS service.
 3. Run `python3 scripts/refresh.py` from this repository. It reads all configured exact names, fetches each evidence section and follows synonym pagination. If any source fetch or validation fails, it exits without replacing the current manifest. Successful refreshes add a uniquely named JSON file in `web/data/captures/` and prepend its entry to `web/data/index.json`; earlier files remain unchanged.
-4. Run the checks below. Review the new JSON, dates and source citations. Commit `web/config.json`, the newly created capture and `web/data/index.json`. Do not commit `dist/`.
+4. Run the checks below. Review the new JSON, dates and source citations. Commit `web/config.json`, the newly created capture index, its matching directory of individual evidence files and `web/data/index.json`. Do not commit `dist/`.
 5. Push the reviewed change to `main`; **Marine Names · Check and publish** builds and deploys GitHub Pages. The default build makes no network requests. You can run that workflow manually to republish committed files; it does not refresh WoRMS. No scheduled harvesting is configured.
+
+New editions use schema 2. The small index carries the two classification paths needed for any comparison. Full evidence loads for one selected record at a time. Original single-file editions and portable individual exports retain schema 1.
 
 The app’s layout and interaction code are `web/index.html`, `web/style.css`, `web/app.mjs`; API input handling, provenance validation, CSV and response adapters are in `web/model.mjs`. Metadata for the CoolCode catalogue is `tool.json`.
 

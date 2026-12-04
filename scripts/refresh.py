@@ -77,14 +77,22 @@ def capture(config, fetch=read_json, pause=time.sleep):
     return {'schemaVersion': 1, 'source': 'WoRMS REST', 'capturedAt': dt.datetime.now(dt.timezone.utc).isoformat(), 'records': records}
 
 
-def main():
-    config = json.loads(CONFIG.read_text())
-    data = capture(config)
+def save(data):
+    # Small index first. A visitor opening one record only needs its evidence.
+    # Keep the original single-file editions readable.
+
     directory = ROOT / 'web/data/captures'
     directory.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     target = directory / (stamp + '.json')
-    target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    parts = directory / stamp
+    parts.mkdir()
+    index = []
+    for entry in data['records']:
+        identity = entry['record']['AphiaID']
+        (parts / f'{identity}.json').write_text(json.dumps(entry, ensure_ascii=False, separators=(',', ':')) + '\n')
+        index.append({key: entry[key] for key in ('record', 'label', 'classification', 'retrievedAt')})
+    target.write_text(json.dumps(dict(data, schemaVersion=2, records=index), ensure_ascii=False, separators=(',', ':')) + '\n')
     manifest_path = ROOT / 'web/data/index.json'
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {'captures': []}
     manifest['captures'].insert(0, {'file': './data/captures/' + target.name, 'capturedAt': data['capturedAt'], 'count': len(data['records'])})
@@ -92,6 +100,9 @@ def main():
     staged.write_text(json.dumps(manifest, indent=2) + '\n')
     staged.replace(manifest_path)
     print('Saved', target.relative_to(ROOT), '— all earlier captures retained')
+
+def main():
+    save(capture(json.loads(CONFIG.read_text())))
 
 if __name__ == '__main__':
     main()

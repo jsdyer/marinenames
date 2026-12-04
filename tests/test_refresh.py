@@ -36,6 +36,11 @@ class RefreshTests(unittest.TestCase):
             data=json.loads((ROOT/'web'/item['file']).read_text())
             self.assertEqual(item['count'],len(data['records']))
             for entry in data['records']:
+                if data['schemaVersion']==2:
+                    folder=(ROOT/'web'/item['file']).with_suffix('')
+                    full=json.loads((folder/f"{entry['record']['AphiaID']}.json").read_text())
+                    self.assertEqual(entry,{k:full[k] for k in entry})
+                    entry=full
                 self.assertTrue(entry['record']['citation'])
                 self.assertTrue(entry['record']['AphiaID']>0)
                 self.assertIn('retrievedAt',entry)

@@ -6,6 +6,105 @@
   "marineOnly": true,
   "startingNames": [
     {
+      "name": "Enteroctopus dofleini",
+      "label": "Giant Pacific octopus",
+      "alias": "octopus"
+    },
+    {
+      "name": "Mya arenaria",
+      "label": "Soft-shell clam"
+    },
+    {
+      "name": "Orcinus orca",
+      "label": "Orca",
+      "alias": "killer whale"
+    },
+    {
+      "name": "Megaptera novaeangliae",
+      "label": "Humpback whale",
+      "alias": "whale"
+    },
+    {
+      "name": "Homarus americanus",
+      "label": "American lobster",
+      "alias": "Atlantic lobster"
+    },
+    {
+      "name": "Salmo salar",
+      "label": "Atlantic salmon",
+      "alias": "salmon"
+    },
+    {
+      "name": "Oncorhynchus nerka",
+      "label": "Sockeye salmon",
+      "alias": "red salmon"
+    },
+    {
+      "name": "Metacarcinus magister",
+      "label": "Dungeness crab",
+      "alias": "Cancer magister"
+    },
+    {
+      "name": "Phoca vitulina",
+      "label": "Harbour seal",
+      "alias": "harbor seal"
+    },
+    {
+      "name": "Pisaster ochraceus",
+      "label": "Ochre sea star",
+      "alias": "starfish"
+    },
+    {
+      "name": "Strongylocentrotus droebachiensis",
+      "label": "Green sea urchin",
+      "alias": "urchin"
+    },
+    {
+      "name": "Nereocystis luetkeana",
+      "label": "Bull kelp",
+      "alias": "seaweed"
+    },
+    {
+      "name": "Gadus morhua",
+      "label": "Atlantic cod",
+      "alias": "cod"
+    },
+    {
+      "name": "Delphinapterus leucas",
+      "label": "Beluga",
+      "alias": "white whale"
+    },
+    {
+      "name": "Enhydra lutris",
+      "label": "Sea otter",
+      "alias": "otter"
+    },
+    {
+      "name": "Cancer magister",
+      "label": "Dungeness crab · older name",
+      "alias": "crab"
+    },
+    {
+      "name": "Chionoecetes opilio",
+      "label": "Snow crab",
+      "alias": "queen crab"
+    },
+    {
+      "name": "Clupea harengus",
+      "label": "Atlantic herring",
+      "alias": "herring"
+    },
+    {
+      "name": "Laminaria digitata",
+      "label": "Oarweed",
+      "alias": "kelp"
+    },
+    {
+      "name": "Octopus dofleini",
+      "label": "Giant Pacific octopus · older name",
+      "alias": "octopus"
+    },
+    {
       "name": "Mytilus edulis",
       "label": "Blue mussel"
     },
@@ -14,13 +113,51 @@
       "label": "Pacific blue mussel"
     },
     {
-      "name": "Mya arenaria",
-      "label": "Soft-shell clam"
-    },
-    {
       "name": "Saxidomus gigantea",
       "label": "Butter clam"
     }
   ],
-  "extantOnly": false
+  "extantOnly": false,
+  "pairs": [
+    {
+      "question": "An octopus and a clam?",
+      "names": [
+        "Enteroctopus dofleini",
+        "Mya arenaria"
+      ],
+      "hint": "Both are molluscs. Follow the class in each record to see where the octopus joins the cephalopods and the clam joins the bivalves."
+    },
+    {
+      "question": "Is an orca a dolphin?",
+      "names": [
+        "Orcinus orca",
+        "Megaptera novaeangliae"
+      ],
+      "hint": "Yes. Both belong to the whale group, but only the orca is in Delphinidae, the oceanic dolphin family."
+    },
+    {
+      "question": "Pacific and Atlantic salmon",
+      "names": [
+        "Oncorhynchus nerka",
+        "Salmo salar"
+      ],
+      "hint": "These salmon share a family. The first word of each scientific name tells you they belong to different genera."
+    },
+    {
+      "question": "One crab or two?",
+      "names": [
+        "Cancer magister",
+        "Metacarcinus magister"
+      ],
+      "hint": "An older field guide might call the Dungeness crab Cancer magister. Open that record to see the link to its accepted name."
+    },
+    {
+      "question": "A sea star and an urchin?",
+      "names": [
+        "Pisaster ochraceus",
+        "Strongylocentrotus droebachiensis"
+      ],
+      "hint": "Both belong to Echinodermata, the group that also includes sea cucumbers. Compare the class in each record."
+    }
+  ]
 }
