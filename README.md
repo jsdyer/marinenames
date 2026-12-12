@@ -7,7 +7,7 @@ A coastal reference desk for scientific names. Look up any scientific name or Ap
 **Repository:** https://github.com/jsdyer/marinenames
 
 <!-- coolcode:guide -->
-Pick two familiar marine names or try Surprise me. The diagram finds the most specific group that appears in both saved classifications. Try the two Dungeness crab names to see how an older name leads to the same accepted species. Copy a link to your pair, open either record or search the full register by scientific name or AphiaID. Reported places are incomplete and cannot confirm where a species lives today.
+Pick two familiar marine names or try Surprise me. The diagram finds the most specific group that appears in both saved classifications. Try the two Dungeness crab names to see how an older name leads to the same accepted species. Copy a link to your pair, open either record or search the full register by scientific name or AphiaID. Choose Compare coasts to see when observers recorded harbour seals near Vancouver and Glasgow. Search for another town or open a different species from the register. Counts reflect survey effort and may be incomplete.
 <!-- /coolcode:guide -->
 
 ## Use the tool
@@ -23,7 +23,23 @@ Pick two familiar marine names or try Surprise me. The diagram finds the most sp
 - Saved examples are genuine WoRMS responses, collected on the dates printed beside the record. The capture selector reads all entries from `web/data/index.json`. Each new refresh retains earlier captures with their original coverage.
 - **Save record JSON** preserves the selected complete record plus its retrieved date and section errors, if any. **Save name CSV** exports its identifying name fields, status, source URL and dates. Imports stay in this tab and do not send a file to WoRMS.
 
+## Compare coasts
+
+Open [Compare coasts](https://coolcode.ca/marinenames/#coasts), choose a name and press **Compare records**. The two default areas centre on Vancouver, Canada and Glasgow, Scotland. Try Edinburgh or search for another town by name using **Find another town or city worldwide**. Verify the region in the matches. Other location accepts decimal latitude and longitude. For a species outside the shelf, open a live WoRMS record and choose **Compare coasts** in its actions. A synonym goes to its accepted AphiaID when available.
+
+- Both areas have the same nominal width. The tool builds approximate WGS84 boxes using 111.2 km per degree of latitude and scaling longitude by the cosine of centre latitude. Boxes can include land and neighbouring countries or overlap. Poles and the date line cannot be crossed. Narrow the width or move the centre in those cases.
+- The chart counts annual **presence records**. One animal can be recorded repeatedly. Survey effort, publishing delays and how much sea each box contains affect results. Higher counts do not establish abundance. A dash indicates no dated records returned. Years without records in either area are omitted. Range presets end at the latest year in either area. Higher taxa can include descendants.
+- Each comparison is live and manual. The **year range** changes locally. A failed comparison leaves the previous result labelled. The JSON export includes all dated counts, box coordinates, retrieval time, both provider URLs and citations and usage terms for contributing datasets. Dataset metadata covers the full search, including any undated material.
+
+### Reusable public lookups
+
+- [OBIS API v3](https://api.obis.org/) uses `GET https://api.obis.org/v3/statistics/years` and `GET https://api.obis.org/v3/dataset`, with identical `taxonid` (WoRMS AphiaID) and `geometry` (WKT polygon, longitude first) parameters. Join on the exact query, keep `year` and `records` plus dataset `id`, `title`, `citation`, and `intellectualrights`. Cite OBIS and each dataset. Some restrict reuse to noncommercial purposes. Check [data policy](https://manual.obis.org/policy.html) and [citations](https://manual.obis.org/citing). Use the aggregate counts and source links for other noncommercial marine exhibits.
+- [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) uses `GET https://geocoding-api.open-meteo.com/v1/search` with `name`, `count` and `language`. GeoNames via Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the town, administrative area and country beside decimal coordinates for disambiguation in other location tools. This is the [free noncommercial service](https://open-meteo.com/en/terms). Confirm terms before changing the business model.
+- Both APIs worked without signup or keys from the browser origin on 2026-12-12. No automated collection or background provider requests are needed. OBIS receives the public coordinates as boxes with a taxon ID only on comparison. Place text goes to Open-Meteo only when submitted. Requests omit cookies and referrer. Neither service receives the imported file. Search inputs stay out of share links.
+
 ## Expand or customize
+
+Set `coasts.initialName` in `web/config.json` to a saved scientific name, `coasts.widthKm` to the default box width and `coasts.placeLimit` to a result count from 1 to 100. Add city centres to `coasts.centres` as objects with `label`, `lat` and `lon`. Keep at least two centres. The first two start selected. Browser requests and calculations are in `web/coast-model.mjs` and rendering is in `web/coasts.mjs`. No WoRMS refresh is needed for these edits.
 
 1. Edit `web/config.json`. Add objects to `startingNames`, for example:
    ```json

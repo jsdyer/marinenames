@@ -17,7 +17,11 @@
     "marine biology",
     "family tree",
     "shellfish",
-    "WoRMS"
+    "WoRMS",
+    "OBIS",
+    "harbour seal",
+    "coastal records",
+    "marine surveys"
   ],
   "icon": "map",
   "url": "/marinenames/",
@@ -26,6 +30,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Compare dated WoRMS classifications by common name. Open either record for other names, reported places and sources, or search the register live."
+    "detail": "Compare saved WoRMS names, search the live register or explore yearly OBIS records for two coasts. Worldwide place search uses Open-Meteo."
   }
 }

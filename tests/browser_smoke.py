@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -26,7 +27,7 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000})
+                browser=p.chromium.launch(executable_path=os.getenv("CHROME_BIN"));page=browser.new_page(viewport={'width':1280,'height':1000})
                 errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
                 page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body=''))
                 page.goto(f'http://127.0.0.1:{server.server_port}/marinenames/')
@@ -75,6 +76,36 @@ def main():
                     page.set_viewport_size({'width':width,'height':844})
                     assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), f'Overflow at {width}px'
                     page.screenshot(path=str(shots/f'mobile-{width}.png'),full_page=True)
+                calls=[]
+                def obis(route):
+                    calls.append(route.request.url)
+                    data={'total':1,'results':[{'id':'1234-abcd','title':'Test survey','citation':'Credit','intellectualrights':'CC BY'}]} if '/dataset?' in route.request.url else [{'year':1980,'records':2},{'year':2025,'records':8}]
+                    route.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'})
+                page.route('https://api.obis.org/**',obis)
+                page.route('https://geocoding-api.open-meteo.com/**',lambda route:route.fulfill(json={'results':[{'name':'Oban','admin1':'Scotland','latitude':56.41535,'longitude':-5.47184}]},headers={'Access-Control-Allow-Origin':'*'}))
+                page.click('#coasts-tab')
+                page.locator('#coast-name').wait_for()
+                assert not calls
+                page.click('#place-picker summary')
+                page.fill('#place-query','Oban')
+                page.click('#place-go')
+                page.click('#place-1')
+                assert 'Oban' in page.locator('#coast-1 option:checked').inner_text()
+                page.click('#coasts-go')
+                page.locator('#coast-plot table').wait_for()
+                assert len(calls)==4 and page.locator('#coast-plot tbody tr').count()==2
+                page.select_option('#coast-span','10')
+                assert page.locator('#coast-plot tbody tr').count()==1 and len(calls)==4
+                assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+                page.select_option('#coast-1','custom')
+                page.locator('.coords:visible input').first.fill('90')
+                page.locator('.coords:visible input').last.fill('0')
+                page.click('#coasts-go')
+                assert page.locator('#coast-plot table').is_visible() and 'previous' in page.locator('#coast-status').inner_text()
+                page.click('#names-tab')
+                page.locator('#detail button').filter(has_text='Compare coasts').click()
+                assert page.input_value('#coast-name')==str(example['record'].get('valid_AphiaID') or example['record']['AphiaID'])
+                page.click('#names-tab')
                 hostile=json.loads(json.dumps(capture));hostile['records'][0]['record']['scientificname']='<img src=x onerror=alert(1)>'
                 page.locator('#import').set_input_files({'name':'receipt.json','mimeType':'application/json','buffer':json.dumps(hostile).encode()})
                 page.wait_for_function("document.querySelector('#results-title').textContent === 'Imported names'")

@@ -36,3 +36,42 @@
  .side{padding:12px 6px;font-size:13px}.side strong{font-size:19px}.side button{padding:9px 5px}
  .shared{font-size:19px}.record-actions{flex-wrap:wrap}.detail h2{overflow-wrap:anywhere}
 }
+
+.desk-tabs{display:flex;gap:4px;margin:0 56px 12px;font-size:15px;font-weight:700}
+.desk-tabs a,#coasts button{padding:12px 16px;border:1px solid var(--ink);text-decoration:none;background:var(--white);color:var(--ink)}
+.desk-tabs a[aria-current=page],.desk-tabs a:hover,#coasts #coasts-go{color:white;background:var(--ink)}
+#coasts,#explore{scroll-margin-top:72px}
+#coasts{line-height:1.45;overflow-wrap:anywhere}
+#coasts .explore-head{margin-bottom:12px}
+#coasts input,#coast-span{display:block;width:100%;padding:10px;margin-top:5px;font-size:16px;border:1px solid #75958d;color:var(--ink);background:white}
+#coasts .coords:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+#coasts button{font-weight:bold;max-width:100%}
+#coasts button:hover,#coasts #coasts-go:hover{background:var(--accent);color:var(--ink)}
+#coast-status{margin:10px 0 0}
+#coast-status.error{color:var(--rust)}
+#coast-result{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+#coast-title{font:26px/1.35 Georgia,serif;margin:0;flex:1 1 55%}
+.coast-note,#coast-sources{font-size:14px;line-height:1.5;color:#3f5b60;margin:14px 0}
+#coast-plot{max-height:62vh;overflow:auto;font-variant-numeric:tabular-nums}
+#coast-plot table{border-collapse:collapse;width:100%;table-layout:fixed;background:var(--paper)}
+#coast-plot th,#coast-plot td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line)}
+#coast-plot th:first-child{width:72px;font-size:14px}
+#coast-plot thead th{position:sticky;top:0;background:var(--mint);vertical-align:top}
+#coast-plot strong{display:block;font:20px Georgia,serif;margin-top:5px}
+#coast-plot i{display:block;height:8px;min-width:2px;background:#237266}
+#coast-plot td:last-child i{background:var(--rust)}
+#coast-sources summary{font-weight:bold;padding:9px 0;cursor:pointer}
+#coast-sources ol{padding-left:20px}
+#coast-sources li{padding-bottom:14px}#coast-sources li p{margin:4px 0}
+#coast-sources button{margin-top:12px}
+@media(max-width:900px){.desk-tabs{margin-inline:30px}}
+@media(max-width:650px){
+ .desk-tabs{margin-inline:12px;font-size:14px}.desk-tabs a{flex:1;padding:11px 6px;text-align:center}
+ #coast-plot th,#coast-plot td{padding:7px 4px;font-size:14px}#coast-plot strong{font-size:16px}
+ #coast-plot th:first-child{width:46px}
+}
+#place-picker{padding:10px 15px;margin-bottom:18px;background:var(--mint)}
+#place-picker summary{cursor:pointer;font-weight:bold}
+#place-form{margin-top:10px}#place-form .search-row{margin-top:4px}
+#place-match{max-width:100%;width:100%;margin-bottom:6px;padding:10px;font:inherit}
+#place-choices button{font-size:14px;margin-bottom:6px}

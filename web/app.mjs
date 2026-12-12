@@ -1,3 +1,5 @@
+import {initCoasts} from './coasts.mjs';
+let coastView;
 import {matchesName, sharedGroup, API, recordURL, safeURL, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, normalizeConfig, validateCapture, csv, createClient} from './model.mjs';
 const $=id=>document.getElementById(id);
 let config, client, manifest, entries=[], selected=null, busy=false, liveSearch=null, savedIndex=0;
@@ -48,6 +50,9 @@ function renderDetail(entry){
   if(accepted.changed){const block=el('div','','accepted');const p=el('p','Accepted name: ');p.append(link(`${accepted.name||'Open accepted record'} ${accepted.authority}`,recordURL(accepted.id)));block.append(p);if(r.unacceptreason)block.append(el('p',`Register’s reason: ${r.unacceptreason}`));const button=el('button','Look up the accepted record','text-button');button.addEventListener('click',()=>{if(!busy){$('query').value=String(accepted.id);runSearch();}});block.append(button);detail.append(block);}
   const actions=el('div','','record-actions');actions.append(link('Open original record ↗',recordURL(r.AphiaID)));
   const json=el('button','Save record JSON');json.addEventListener('click',()=>download(`marinenames-${r.AphiaID}.json`,JSON.stringify(captureFile(entry),null,2),'application/json'));const csvButton=el('button','Save name CSV');csvButton.addEventListener('click',()=>download(`marinenames-${r.AphiaID}.csv`,csv([entry]),'text/csv;charset=utf-8'));actions.append(json,csvButton);
+  const coasts=el('button','Compare coasts for '+(accepted.name||r.scientificname));
+  coasts.onclick=()=>coastView.open(r,entry.label);
+  actions.append(coasts);
   const back=el('a','Compare a pair ↑');back.href='#explore';actions.append(back);
   const again=el('a','Browse the list ↑');again.href='#shelf';actions.append(again);detail.append(actions);
   const jumps=el('div','','jumps');detail.append(jumps);
@@ -232,6 +237,7 @@ async function loadSaved(index,ids){
     if(!records.length)throw Error('No saved names in this edition.');
     saved=records;savedIndex=index;edition=token(index);savedDate=date(data.capturedAt);$('capture').value=String(index);
     first=setupPairs(ids);
+    coastView.updateShelf(saved);
     if(opened||ids)history.replaceState(null,'',$('pair-link').hash);
     opened=true;
     entries=saved;selected=null;liveSearch=null;$('results-title').textContent='Saved names';$('filter').value='';$('more-results').hidden=true;
@@ -256,7 +262,7 @@ $('copy-pair').onclick=async()=>{
 };
 $('import').addEventListener('change',async()=>{const file=$('import').files[0];if(!file||busy)return;try{if(file.size>config.maxImportBytes)throw new Error(`Choose a file smaller than ${Math.round(config.maxImportBytes/1000000)} MB.`);const data=validateCapture(JSON.parse(await file.text()));if(!data.records.length)throw new Error('This file contains no name records.');$('filter').value='';entries=data.records;selected=entries[0];liveSearch=null;$('results-title').textContent='Imported names';$('more-results').hidden=true;renderList();renderDetail(selected);status(`Imported ${entries.length} dated name records. This file stays in your browser tab.`);}catch(error){status(`${error.message} Previous results are unchanged.`,true);}finally{$('import').value='';}});
 async function start(){
-  try{const response=await fetch('./config.json');if(!response.ok)throw new Error('Configuration could not be loaded.');config=normalizeConfig(await response.json());client=createClient(config);$('marine-only').checked=config.marineOnly!==false;$('extant-only').checked=config.extantOnly===true;
+  try{const response=await fetch('./config.json');if(!response.ok)throw new Error('Configuration could not be loaded.');config=normalizeConfig(await response.json());client=createClient(config);coastView=initCoasts(config);$('marine-only').checked=config.marineOnly!==false;$('extant-only').checked=config.extantOnly===true;
     const response2=await fetch('./data/index.json');if(!response2.ok)throw new Error('Saved records could not be loaded. Search WoRMS above to begin.');manifest=await response2.json();if(!Array.isArray(manifest.captures)||!manifest.captures.length)throw new Error('No saved captures are available. Search WoRMS above to begin.');manifest.captures.forEach((item,index)=>{const option=el('option',`${date(item.capturedAt)} · ${item.count} names`);option.value=String(index);$('capture').append(option);});window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pair='))restore();});
     await restore();
   }catch(error){status(error.message,true);}

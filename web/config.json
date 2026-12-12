@@ -159,5 +159,127 @@
       ],
       "hint": "Both belong to Echinodermata, the group that also includes sea cucumbers. Compare the class in each record."
     }
-  ]
+  ],
+  "coasts": {
+    "initialName": "Phoca vitulina",
+    "widthKm": 150,
+    "placeLimit": 20,
+    "centres": [
+      {
+        "label": "Vancouver · Canada",
+        "lat": 49.2827,
+        "lon": -123.1207
+      },
+      {
+        "label": "Glasgow · Scotland",
+        "lat": 55.8642,
+        "lon": -4.2518
+      },
+      {
+        "label": "Edinburgh · Scotland",
+        "lat": 55.9533,
+        "lon": -3.1883
+      },
+      {
+        "label": "Aberdeen · Scotland",
+        "lat": 57.1497,
+        "lon": -2.0943
+      },
+      {
+        "label": "Belfast · Northern Ireland",
+        "lat": 54.5973,
+        "lon": -5.9301
+      },
+      {
+        "label": "Cardiff · Wales",
+        "lat": 51.4816,
+        "lon": -3.1791
+      },
+      {
+        "label": "Plymouth · England",
+        "lat": 50.3755,
+        "lon": -4.1427
+      },
+      {
+        "label": "Victoria · Canada",
+        "lat": 48.4284,
+        "lon": -123.3656
+      },
+      {
+        "label": "Halifax · Canada",
+        "lat": 44.6488,
+        "lon": -63.5752
+      },
+      {
+        "label": "St. John’s · Canada",
+        "lat": 47.5615,
+        "lon": -52.7126
+      },
+      {
+        "label": "Churchill · Canada",
+        "lat": 58.7684,
+        "lon": -94.165
+      },
+      {
+        "label": "Seattle · USA",
+        "lat": 47.6062,
+        "lon": -122.3321
+      },
+      {
+        "label": "Monterey · USA",
+        "lat": 36.6002,
+        "lon": -121.8947
+      },
+      {
+        "label": "Reykjavík · Iceland",
+        "lat": 64.1466,
+        "lon": -21.9426
+      },
+      {
+        "label": "Bergen · Norway",
+        "lat": 60.3913,
+        "lon": 5.3221
+      },
+      {
+        "label": "Tokyo · Japan",
+        "lat": 35.6762,
+        "lon": 139.6503
+      },
+      {
+        "label": "Singapore",
+        "lat": 1.3521,
+        "lon": 103.8198
+      },
+      {
+        "label": "Cape Town · South Africa",
+        "lat": -33.9249,
+        "lon": 18.4241
+      },
+      {
+        "label": "Dakar · Senegal",
+        "lat": 14.7167,
+        "lon": -17.4677
+      },
+      {
+        "label": "Valparaíso · Chile",
+        "lat": -33.0472,
+        "lon": -71.6127
+      },
+      {
+        "label": "Rio de Janeiro · Brazil",
+        "lat": -22.9068,
+        "lon": -43.1729
+      },
+      {
+        "label": "Sydney · Australia",
+        "lat": -33.8688,
+        "lon": 151.2093
+      },
+      {
+        "label": "Auckland · New Zealand",
+        "lat": -36.8509,
+        "lon": 174.7645
+      }
+    ]
+  }
 }
