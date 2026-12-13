@@ -280,6 +280,17 @@
         "lat": -36.8509,
         "lon": 174.7645
       }
-    ]
+    ],
+    "checklist": {
+      "locations": [
+        "Vancouver · Canada",
+        "Halifax · Canada"
+      ],
+      "width": 50,
+      "start": "2000-01-01",
+      "end": "2025-12-31",
+      "timeoutMs": 45000,
+      "limit": 10000
+    }
   }
 }

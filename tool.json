@@ -1,7 +1,7 @@
 {
   "id": "marinenames",
   "title": "Marine Names",
-  "description": "Compare an octopus with a clam, discover which whales are dolphins and trace older names in the World Register of Marine Species.",
+  "description": "Find species recorded on both coasts, follow marine names through time and compare relatives in the World Register of Marine Species.",
   "category": "places",
   "tags": [
     "marine",
@@ -21,7 +21,10 @@
     "OBIS",
     "harbour seal",
     "coastal records",
-    "marine surveys"
+    "marine surveys",
+    "species checklist",
+    "Vancouver",
+    "Halifax"
   ],
   "icon": "map",
   "url": "/marinenames/",
@@ -30,6 +33,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Compare saved WoRMS names, search the live register or explore yearly OBIS records for two coasts. Worldwide place search uses Open-Meteo."
+    "detail": "Saved and live WoRMS names and OBIS species lists. Compare two coastal areas, filter by date or follow a species by year. Open-Meteo finds places."
   }
 }

@@ -75,3 +75,23 @@
 #place-form{margin-top:10px}#place-form .search-row{margin-top:4px}
 #place-match{max-width:100%;width:100%;margin-bottom:6px;padding:10px;font:inherit}
 #place-choices button{font-size:14px;margin-bottom:6px}
+#species-result{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}#species-title{font:27px/1.25 Georgia,serif;margin:0}
+#distribution{display:flex;height:12px;margin:14px 0}
+#distribution .left{background:var(--rust)}#distribution .both{background:var(--ink)}#distribution .right{background:#188574}
+#regions,#species-pages{display:flex;gap:6px;flex-wrap:wrap}
+#regions button{border:0;border-bottom:4px solid var(--rust);flex:1}
+#regions .both{border-color:var(--ink)}#regions .right{border-color:#188574}
+#regions [aria-pressed=true]{background:var(--ink);color:white}
+#species-result .pickers{margin-block:1rem;align-items:end}
+#species-result .marine-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:center;padding:11px 12px;background:var(--white);border-bottom:1px solid var(--line)}
+.marine-row a{font:italic 19px Georgia,serif}.marine-row small{display:block;color:#3f5b60}.coast-value strong{font-size:17px;font-variant-numeric:tabular-nums}
+#species-pages{margin-top:12px}#species-credits{font-size:14px}#species-credits summary{cursor:pointer;padding:8px 0;font-weight:bold}#species-credits li{margin-bottom:10px}
+#species-credits p{margin:5px 0}#species-credits ol{padding-left:20px}
+@media(max-width:680px){
+ #species-result .marine-row{grid-template-columns:1fr 1fr auto;gap:9px}
+ .marine-row>div:first-child{grid-column:1/-1}
+ #regions button,#species-result .marine-row button{font-size:13px;padding:9px 6px}
+ .desk-tabs{flex-wrap:wrap}
+}
+
+#species-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#species-quick button{font-size:14px;padding:8px 10px;border-radius:1.4rem}

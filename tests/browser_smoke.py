@@ -106,6 +106,31 @@ def main():
                 page.locator('#detail button').filter(has_text='Compare coasts').click()
                 assert page.input_value('#coast-name')==str(example['record'].get('valid_AphiaID') or example['record']['AphiaID'])
                 page.click('#names-tab')
+                page.click('#species-tab')
+                page.locator('#species-rows a').first.wait_for(timeout=5000)
+                assert '156 shared' in page.inner_text('#species-title')
+                assert len(calls)==4
+                page.click('#regions .left')
+                assert page.locator('.marine-row').count()>0
+                page.screenshot(path=str(shots/'checklist.png'),full_page=True)
+                assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+                page.click('#regions .both')
+                page.locator('.marine-row button').first.click()
+                page.locator('#coast-name').wait_for()
+                assert 'Halifax' in page.locator('#coast-1 option:checked').inner_text()
+                page.click('#species-tab')
+                page.unroute('https://api.obis.org/**')
+                def species(route):
+                    calls.append(route.request.url)
+                    result={'taxonRank':'Species','is_marine':True,'taxonomicStatus':'accepted','taxonID':142,'acceptedNameUsageID':142,'scientificName':'Seal example','records':19}
+                    item={'id':'1234-abcd','title':'Test survey','citation':'Credit','intellectualrights':'CC BY'} if '/dataset?' in route.request.url else result
+                    route.fulfill(json={'total':1,'results':[item]},headers={'Access-Control-Allow-Origin':'*'})
+                page.route('https://api.obis.org/**',species)
+                page.fill('#species-start','2023-01-01')
+                page.click('#coasts-go')
+                page.wait_for_function("document.querySelector('#species-title').textContent.startsWith('1 shared')",timeout=4000)
+                assert len(calls)==8 and all('startdate=2023-01-01' in i for i in calls[4:])
+                page.click('#names-tab')
                 hostile=json.loads(json.dumps(capture));hostile['records'][0]['record']['scientificname']='<img src=x onerror=alert(1)>'
                 page.locator('#import').set_input_files({'name':'receipt.json','mimeType':'application/json','buffer':json.dumps(hostile).encode()})
                 page.wait_for_function("document.querySelector('#results-title').textContent === 'Imported names'")

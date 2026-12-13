@@ -8,6 +8,7 @@ A coastal reference desk for scientific names. Look up any scientific name or Ap
 
 <!-- coolcode:guide -->
 Pick two familiar marine names or try Surprise me. The diagram finds the most specific group that appears in both saved classifications. Try the two Dungeness crab names to see how an older name leads to the same accepted species. Copy a link to your pair, open either record or search the full register by scientific name or AphiaID. Choose Compare coasts to see when observers recorded harbour seals near Vancouver and Glasgow. Search for another town or open a different species from the register. Counts reflect survey effort and may be incomplete.
+In What lives here? choose Mammals to see shared Vancouver and Halifax species. Try Bivalves, then use By year to explore when a species was recorded. Change either place and the dates for your own live search.
 <!-- /coolcode:guide -->
 
 ## Use the tool
@@ -83,3 +84,13 @@ python3 scripts/build.py
 ```
 
 These checks validate arbitrary input, expanded configuration, pagination, source errors, date/provenance handling, safe CSV, import schema and an offline build. CI installs its test-only Playwright dependency and runs `python3 tests/browser_smoke.py` against recorded real-provider fixtures. It checks working searches, error retention, exports/imports, safe text rendering and 390 px layout without sending CI traffic to WoRMS. Preview `dist/` through the project’s managed preview workflow.
+
+## [What lives here?](https://coolcode.ca/marinenames/#species)
+
+The December 2026 educational example uses two 50 km boxes around Vancouver and Halifax for 2000–2025. It retains derived counts with credited sources, no individual occurrence positions. Select an area, use place search or custom public coordinates, and optionally bound the dates. **Find species** sends two polygons and dates to [OBIS](https://api.obis.org/). Filters then run locally. **By year** selects the species and locations on Compare coasts. Submit there for the whole historical series. Live query coordinates stay out of the URL.
+
+The [OBIS checklist](https://api.obis.org/v3/checklist) and dataset endpoints use matching `geometry`, `startdate` and `enddate`. We filter returned taxa to accepted marine species with positive record counts, joined by accepted WoRMS AphiaID. Totals refer to species passing these filters, not the API’s approximate taxon count. A large response at the request limit triggers a request to shrink the area. A record can cover a bird, estuarine species or freshwater visitor, and does not establish present occupancy. A missing record never establishes absence. Overlapping boxes can count the same records. Some familiar names have editorial English labels.
+
+OBIS (2026) Ocean Biodiversity Information System. Intergovernmental Oceanographic Commission of UNESCO. https://obis.org. Retrieved 13 December 2026. Each coast’s contributing dataset citations, publisher links, terms, exact geometry and queries accompany the results and the [saved example](https://coolcode.ca/marinenames/data/species.json). Records have been filtered, grouped and presented side by side for noncommercial education. Check each dataset's licence when reusing counts, including CC BY-NC conditions. [OBIS citation guidance](https://manual.obis.org/citing).
+
+To prepare a new example, review the two labels, square width, dates, timeout and response limit under `coasts.checklist` in `web/config.json`. Run `node scripts/species.mjs` with Node 24. Review attributions and rights before publishing. Keep the dated example available if changing the selection. Update the comparison counts in tests to match an intentionally reviewed new edition. This fixed historical example requires no scheduled service or new key.

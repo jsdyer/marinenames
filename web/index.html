@@ -7,11 +7,11 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><a href="#method">Sources &amp; method <span aria-hidden="true">↘</span></a></header>
 <main id="main">
-<section class="hero" aria-labelledby="title"><div><p class="eyebrow">THE COASTAL REFERENCE DESK</p><h1 id="title">Marine <em>Names.</em></h1><p class="intro">Compare two marine names or follow one species across two coasts. Explore what observers recorded and when.</p></div><div class="specimen-mark" aria-hidden="true"><svg viewBox="0 0 300 240"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M150 210C-10 140 20 10 150 25C280 10 310 140 150 210Z"/><path d="M150 210C32 118 59 19 150 25C241 19 268 118 150 210Z"/><path d="M150 210C70 110 89 22 150 25C211 22 230 110 150 210Z"/><path d="M150 210C107 108 117 24 150 25C183 24 193 108 150 210Z"/><path d="M150 210V25M55 73Q150 106 245 73M41 109Q150 150 259 109M65 151Q150 177 235 151"/></g></svg><span>NAME · CLASSIFY · CONNECT</span></div></section>
-<nav class="desk-tabs" aria-label="Explore Marine Names"><a href="#explore" id="names-tab" aria-current="page">Compare names</a><a href="#coasts" id="coasts-tab">Compare coasts</a></nav>
+<section class="hero" aria-labelledby="title"><div><p class="eyebrow">THE COASTAL REFERENCE DESK</p><h1 id="title">Marine <em>Names.</em></h1><p class="intro">Choose two coasts to find species recorded in both places, compare marine names or follow one species through time.</p></div><div class="specimen-mark" aria-hidden="true"><svg viewBox="0 0 300 240"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M150 210C-10 140 20 10 150 25C280 10 310 140 150 210Z"/><path d="M150 210C32 118 59 19 150 25C241 19 268 118 150 210Z"/><path d="M150 210C70 110 89 22 150 25C211 22 230 110 150 210Z"/><path d="M150 210C107 108 117 24 150 25C183 24 193 108 150 210Z"/><path d="M150 210V25M55 73Q150 106 245 73M41 109Q150 150 259 109M65 151Q150 177 235 151"/></g></svg><span>NAME · CLASSIFY · CONNECT</span></div></section>
+<nav class="desk-tabs" aria-label="Explore Marine Names"><a href="#explore" id="names-tab" aria-current="page">Compare names</a><a href="#coasts" id="coasts-tab">Compare coasts</a><a href="#species" id="species-tab">What lives here?</a></nav>
 <section class="explore" id="coasts" hidden aria-labelledby="coasts-title">
  <div class="explore-head"><h2 id="coasts-title">Where did people record this species?</h2><a href="#lookup">Find another name in WoRMS ↓</a></div>
- <p>Try harbour seals around Vancouver and Glasgow. Switch to another coastal city or use coordinates anywhere in the world.</p>
+ <p id="coast-tips">Try harbour seals around Vancouver and Glasgow. Switch to another coastal city or use coordinates anywhere in the world.</p>
  <details id="place-picker">
   <summary>Find another town or city worldwide</summary>
   <form id="place-form">
@@ -28,15 +28,34 @@
  </details>
  <form id="coasts-form">
   <div class="pickers">
-   <label>Marine name<select id="coast-name" required></select></label>
+   <label id="name-field">Marine name<select id="coast-name" required></select></label>
+   <label hidden id="species-from">From (optional)<input type="date" id="species-start"></label>
+   <label hidden id="species-to">To (optional)<input type="date" id="species-end"></label>
    <label>Width of each square in km<input id="coast-width" type="number" min="1" required></label>
    <div><label>First coast<select id="coast-0"></select></label><div class="coords" hidden><label>Latitude<input type="number" step="any" min="-90" max="90"></label><label>Longitude<input type="number" step="any" min="-180" max="180"></label></div></div>
    <div><label>Second coast<select id="coast-1"></select></label><div class="coords" hidden><label>Latitude<input type="number" step="any" min="-90" max="90"></label><label>Longitude<input type="number" step="any" min="-180" max="180"></label></div></div>
   </div>
-  <p class="coast-note">The boxes include nearby land and water. Compare sends both boxes and the taxon ID to the Ocean Biodiversity Information System (OBIS). Use public locations.</p>
+  <p class="coast-note" id="coast-privacy">The boxes include nearby land and water. Compare sends both boxes and the taxon ID to the Ocean Biodiversity Information System (OBIS). Use public locations.</p>
   <button id="coasts-go" type="submit">Compare records ↗</button>
  </form>
  <p role="status" id="coast-status"></p>
+ <section id="species-result" hidden aria-labelledby="species-title">
+  <div class="explore-head"><h3 id="species-title"></h3><button id="species-example">Restore Canadian example</button></div>
+  <p id="species-legend"></p>
+  <div id="distribution" aria-hidden="true"></div>
+  <div id="regions" role="group" aria-label="Filter by coastal records"></div>
+  <div class="pickers">
+   <label>Find a name, family or class<input id="species-query" type="search" placeholder="Try seal or Mammalia"></label>
+   <label>Phylum<select id="phylum"></select></label>
+   <label>Sort by<select id="species-sort"><option value="both">Strongest overlap</option><option value="total">Total records</option><option value="name">Scientific name</option></select></label>
+   <p id="species-count" role="status"></p>
+  </div>
+  <div id="species-quick" aria-label="Try a group"></div>
+  <div id="species-rows"></div>
+  <div id="species-pages"><button id="species-back">Previous</button><button id="species-next">Next</button></div>
+  <p class="coast-note">Counts are OBIS records, not individual animals. Sampling differs by place and year. A dash means no matching record in the returned list. This cannot establish absence. Strongest overlap sorts by the smaller of the two counts. The lists include accepted species marked marine, including birds and other visitors. Selected English labels help identify familiar species. An estuary species can also occur in fresh water.</p>
+  <div id="species-credits"></div>
+ </section>
  <div id="coast-result" hidden>
   <div class="explore-head"><h3 id="coast-title"></h3>
    <label>Years <select id="coast-span"><option value="0">All recorded years</option><option value="10">Latest 10 years</option><option value="25">Latest 25 years</option><option value="50">Latest 50 years</option></select></label>

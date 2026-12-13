@@ -1,3 +1,5 @@
+import {readBox} from './checklist-model.mjs';
+import {showChecklist} from './checklist.mjs';
 import {coastalBox, compareYears, fetchCoast, findPlaces} from './coast-model.mjs';
 import {recordURL} from './model.mjs';
 
@@ -13,22 +15,11 @@ function status(message,failed=false){
   $('coast-status').textContent=message;
   $('coast-status').className=failed?'error':'';
 }
-function switchView(){
-  if(location.hash==='#method')return;
-  const active=location.hash==='#coasts';
-  $('names-view').hidden=active;
-  $('coasts').hidden=!active;
-  $('names-tab').setAttribute('aria-current',active?'false':'page');
-  $('coasts-tab').setAttribute('aria-current',active?'page':'false');
-  // Hidden anchors cannot receive the browser's initial scroll.
-  if(active || ['#lookup','#explore'].includes(location.hash))
-    $(active?'coasts':location.hash.slice(1)).scrollIntoView({block:'start'});
-}
 function credits(group){
   const details=node('details');
   details.append(node('summary',group.label+' · '+group.datasets.length+' contributing datasets'));
   details.append(node('p',`Box centred at ${group.box.lat}, ${group.box.lon}. ${group.box.geometry}`),
-    link('Yearly counts ↗',group.urls.years),' · ',link('Dataset metadata ↗',group.urls.datasets));
+    link(group.urls.checklist?'Checklist ↗':'Yearly counts ↗',group.urls.years||group.urls.checklist),' · ',link('Dataset metadata ↗',group.urls.datasets));
   const list=node('ol');
   for(const d of group.datasets){
     const item=node('li');
@@ -119,6 +110,7 @@ export function initCoasts({coasts,timeoutMs}){
     const value=add(record,label);
     if(!value)return;
     species.value=value;
+    if(listing&&lastList)status('Choose Find species to apply these changes.');
     if(!$('coast-result').hidden)status('Choose Compare records to update the previous chart below.');
     location.hash='coasts';
     species.focus({preventScroll:true});
@@ -186,13 +178,77 @@ export function initCoasts({coasts,timeoutMs}){
     }
   };
   form.oninput=()=>{
+    if(listing&&lastList)status('Choose Find species to apply these changes.');
     if(!$('coast-result').hidden)status('Choose Compare records to update the previous chart below.');
   };
-  let running=false;
+  let running=false,listing=false,lastList=null;
+  const options=coasts.checklist;
+  const original=['coasts-title','coast-tips','coast-privacy','coasts-go'].map(id=>$(id).textContent);
+  function fillRegions({groups,width,start,end}){
+    $('coast-width').value=width;
+    $('species-start').value=start;$('species-end').value=end;
+    places.forEach((s,i)=>{
+      const {lat,lon}=groups[i].box;
+      const index=centres.findIndex(c=>c.lat===lat&&c.lon===lon);
+      s.value=index===-1?'custom':String(index);s.onchange();
+      if(index===-1){
+        const inputs=s.parentElement.nextElementSibling.querySelectorAll('input');
+        inputs[0].value=lat;inputs[1].value=lon;
+      }
+    });
+  }
+  function renderChecklist(data){
+    lastList=data;
+    showChecklist(data,credits,(r,result)=>{
+      fillRegions(result);
+      open({AphiaID:r.id,scientificname:r.name},'');
+    });
+    $('species-result').hidden=!listing;
+  }
+  async function example(){
+    try{
+      const res=await fetch('./data/species.json');
+      if(!res.ok)throw Error();
+      const sample=await res.json();
+      if(!listing||running)return;
+      fillRegions(sample);
+      renderChecklist({...sample,saved:true});
+      status('Showing the saved comparison. Change the areas or dates and choose Find species to query OBIS.');
+    } catch{if(listing)status('Example unavailable. Try the live search.',true)}
+  }
+  $('species-example').onclick=()=>{if(!running)example()};
+  function switchView(){
+    if(location.hash==='#method')return;
+    listing=location.hash==='#species';
+    const active=location.hash==='#coasts'||listing;
+    $('names-view').hidden=active;
+    $('coasts').hidden=!active;
+    $('names-tab').setAttribute('aria-current',active?'false':'page');
+    $('coasts-tab').setAttribute('aria-current',active&&!listing?'page':'false');
+    $('species-tab').setAttribute('aria-current',listing?'page':'false');
+    $('name-field').hidden=listing;
+    species.required=!listing;
+    if(!running)$('species-start').disabled=$('species-end').disabled=!listing;
+    $('species-from').hidden=$('species-to').hidden=!listing;
+    $('species-result').hidden=!listing||!lastList;
+    $('coast-result').hidden=listing||!$('coast-title').textContent;
+    ['coasts-title','coast-tips','coast-privacy','coasts-go'].forEach((id,i)=>$(id).textContent=listing?[
+      'What lives here?',
+      'Pick two coastal areas. Explore species recorded in both, or just one. Use dates to compare a season or leave both blank for all available years.',
+      'Find species sends the two squares and date range to OBIS. Choose public locations. The saved Vancouver and Halifax example stays on this site.',
+      'Find species ↗'][i]:original[i]);
+    if(!running){
+      status(listing&&lastList?'Last results below. Choose Find species to apply the settings above.':'');
+      if(listing&&!lastList)example();
+    }
+    if(active || ['#lookup','#explore'].includes(location.hash))
+      $(active?'coasts':location.hash.slice(1)).scrollIntoView({block:'start'});
+  }
   form.onsubmit=async event=>{
     event.preventDefault();
     if(running)return;
     running=true;
+    const mode=listing;
     const width=Number($('coast-width').value);
     const id=Number(species.value);
     const name=species.selectedOptions[0]?.text;
@@ -207,6 +263,18 @@ export function initCoasts({coasts,timeoutMs}){
       });
       if(regions[0].box.geometry===regions[1].box.geometry)throw Error('Choose two different locations.');
       const groups=[];
+      if(mode){
+        const start=$('species-start').value,end=$('species-end').value;
+        for (const region of regions){
+          status('Reading the species list for '+region.label+'…');
+          groups.push(await readBox(region,start,end,options));
+        }
+        const accessed=new Date().toISOString();
+        const citation='OBIS ('+accessed.slice(0,4)+') Ocean Biodiversity Information System. Intergovernmental Oceanographic Commission of UNESCO. https://obis.org';
+        renderChecklist({groups,width,start,end,accessed,citation});
+        status('Checklists updated. Filter, sort or explore a species by year below.');
+        return;
+      }
       for (const {box,label,source} of regions) {
         status(`Reading yearly records and credits for ${label} (${groups.length+1} of 2)…`);
         groups.push({label,source,...await fetchCoast(id,box,timeoutMs)});
@@ -216,11 +284,12 @@ export function initCoasts({coasts,timeoutMs}){
       showResult({id,name,width,groups,accessed,citation});
       status('Comparison updated. Change the year range without another request.');
     } catch(error) {
-      const retained=$('coast-result').hidden?'':' The previous comparison is still shown.';
+      const retained=$(mode?'species-result':'coast-result').hidden?'':' The previous comparison is still shown.';
       status(error.message+' Comparison unavailable.'+retained,true);
     } finally {
       running=false;
       controls.forEach(el=>el.disabled=false);
+      if(mode!==listing)switchView();
     }
   };
   window.addEventListener('hashchange',switchView);
