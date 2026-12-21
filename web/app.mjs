@@ -1,6 +1,6 @@
 import {initCoasts} from './coasts.mjs';
 let coastView;
-import {matchesName, sharedGroup, API, recordURL, safeURL, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, normalizeConfig, validateCapture, csv, createClient} from './model.mjs';
+import {shelfGroups,matchesName, sharedGroup, API, recordURL, safeURL, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, normalizeConfig, validateCapture, csv, createClient} from './model.mjs';
 const $=id=>document.getElementById(id);
 let config, client, manifest, entries=[], selected=null, busy=false, liveSearch=null, savedIndex=0;
 const cache=new Map();
@@ -53,6 +53,19 @@ function renderDetail(entry){
   const coasts=el('button','Compare coasts for '+(accepted.name||r.scientificname));
   coasts.onclick=()=>coastView.open(r,entry.label);
   actions.append(coasts);
+  if(entries===saved&&byID(r.AphiaID)){
+    for(const [index,label] of ['Use as first name','Use as second name'].entries()){
+      const pick=el('button',label);
+      pick.onclick=()=>{
+        if(busy)return;
+        const pair=pairFields.map(n=>byID($(n).value));
+        pair[index]=byID(r.AphiaID);
+        choose(pair);
+        $('comparison').focus();
+      };
+      actions.append(pick);
+    }
+  }
   const back=el('a','Compare a pair ↑');back.href='#explore';actions.append(back);
   const again=el('a','Browse the list ↑');again.href='#shelf';actions.append(again);detail.append(actions);
   const jumps=el('div','','jumps');detail.append(jumps);
@@ -112,7 +125,7 @@ let saved=[],edition='',savedDate='',opened=false;
 const title=e=>e.label||e.record.scientificname;
 const byID=id=>saved.find(e=>String(e.record.AphiaID)===String(id));
 const token=index=>manifest.captures[index].file.split('/').pop().replace(/\.json$/,'');
-const names=['first','second'];
+const pairFields=['first','second'];
 function showDetail(){
   $('detail').focus({preventScroll:true});
   $('detail').scrollIntoView({block:'start'});
@@ -150,8 +163,39 @@ const familiar={
  Cetacea:'whales, dolphins and porpoises',Carnivora:'the carnivoran order',
  Decapoda:'decapods',Mytilus:'a genus of mussels'
 };
-function compare(){
-  const pair=names.map(id=>byID($(id).value));
+function browseGroup(first,second,keepGroup){
+  const groups=shelfGroups(first,saved);
+  const branch=$('branch'), select=$('branch-group');
+  branch.hidden=groups.length===0;
+  if(!keepGroup||branch.hidden)branch.open=false;
+  if(branch.hidden)return;
+  const current=select.value;
+  $('branch-title').textContent='Explore groups that include '+title(first);
+  select.replaceChildren(...groups.map(g=>new Option(
+    g.name+' · '+g.rank+' · '+g.members.length+' other'+(g.members.length===1?'':'s'),g.id)));
+  if(keepGroup&&groups.some(g=>String(g.id)===current))select.value=current;
+
+  function showMembers(){
+    const group=groups[select.selectedIndex];
+    const choices=[...group.members].sort((a,b)=>title(a).localeCompare(title(b)));
+    $('relatives').replaceChildren(...choices.map(member=>{
+      const b=el('button',title(member));
+      b.type='button';
+      b.disabled=busy;
+      b.setAttribute('aria-pressed',String(member.record.AphiaID===second.record.AphiaID));
+      b.onclick=()=>{
+        choose([first,member],true);
+        $('comparison').focus();
+      };
+      return b;
+    }));
+  }
+  select.onchange=showMembers;
+  showMembers();
+}
+
+function compare(keepGroup=false){
+  const pair=pairFields.map(id=>byID($(id).value));
   if(!pair.every(Boolean))return;
   const ids=pair.map(e=>e.record.AphiaID).join(',');
   const hash='#pair='+ids+'&edition='+edition;
@@ -179,26 +223,28 @@ function compare(){
     if(acceptedName(r).changed)side.append(el('p','Accepted as '+r.valid_name));
     else{
       const category=levels.find(x=>x.rank.toLowerCase()==='class');
-      if(category)side.append(el('small','Class'),link(category.name,recordURL(category.id)),familiar[category.name]?' · '+familiar[category.name]:'');
+      if(category)side.append(el('small','Class'),link(category.name,recordURL(category.id)),familiar[category.name]?el('span',familiar[category.name]):'');
       const family=levels.find(x=>x.rank.toLowerCase()==='family');
-      if(family)side.append(el('small','Family'),link(family.name,recordURL(family.id)),familiar[family.name]?' · '+familiar[family.name]:'');
+      if(family)side.append(el('small','Family'),link(family.name,recordURL(family.id)),familiar[family.name]?el('span',familiar[family.name]):'');
     }
     const button=el('button','Open '+title(entry)+' ↓');
     button.type='button';button.disabled=busy;button.onclick=()=>inspectSaved(r.AphiaID);
-    side.append(button);sides.append(side);
+    const action=el('div','','side-action');
+    action.append(button);side.append(action);sides.append(side);
   });
   target.append(sides);
+  browseGroup(pair[0],pair[1],keepGroup);
   $('edition').textContent='WoRMS · '+saved.length+' saved names · '+savedDate+' · Uses the accepted classification when saved.';
 }
-function choose(pair){
-  names.forEach((id,i)=>$(id).value=pair[i].record.AphiaID);
-  compare();
+function choose(pair,keepGroup=false){
+  pairFields.forEach((id,i)=>$(id).value=pair[i].record.AphiaID);
+  compare(keepGroup);
   history.replaceState(null,'',$('pair-link').hash);
 }
 function setupPairs(ids){
-  for(const id of names){
+  for(const id of pairFields){
     $(id).replaceChildren(...[...saved].sort((a,b)=>title(a).localeCompare(title(b))).map(e=>new Option(title(e),e.record.AphiaID)));
-    $(id).onchange=()=>choose(names.map(n=>byID($(n).value)));
+    $(id).onchange=()=>choose(pairFields.map(n=>byID($(n).value)));
   }
   const tours=$('tours');tours.replaceChildren();
   let initial;
@@ -220,7 +266,7 @@ function setupPairs(ids){
   }
   const requested=(ids||'').split(',').map(byID);
   const pair=requested.length===2&&requested.every(Boolean)?requested:initial||[saved[0],saved[1]||saved[0]];
-  names.forEach((id,i)=>$(id).value=pair[i].record.AphiaID);
+  pairFields.forEach((id,i)=>$(id).value=pair[i].record.AphiaID);
   $('explore').hidden=false;
   compare();
   return pair[0];
@@ -254,7 +300,7 @@ function restore(){
 $('search-form').addEventListener('submit',event=>{event.preventDefault();runSearch();});
 $('more-results').addEventListener('click',()=>runSearch(true));
 $('capture').addEventListener('change',()=>loadSaved(Number($('capture').value)));
-$('saved').addEventListener('click',()=>loadSaved(savedIndex,names.map(id=>$(id).value).join(',')));
+$('saved').addEventListener('click',()=>loadSaved(savedIndex,pairFields.map(id=>$(id).value).join(',')));
 $('filter').addEventListener('input',renderList);
 $('copy-pair').onclick=async()=>{
   try{await navigator.clipboard.writeText($('pair-link').href);$('copy-pair').textContent='Link copied';}

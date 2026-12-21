@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" fill="none">
+  <defs>
+    <linearGradient id="mantle" x1=".3" y1="0" x2=".5" y2="1">
+      <stop stop-color="#ffc580"/><stop offset=".24" stop-color="#fa8b51"/>
+      <stop offset=".65" stop-color="#eb5f3b"/><stop offset="1" stop-color="#b03633"/>
+    </linearGradient>
+    <linearGradient id="arm" x1=".6" y1="0" x2=".4" y2="1">
+      <stop stop-color="#fb9457"/><stop offset=".65" stop-color="#ef6140"/><stop offset="1" stop-color="#c13d30"/>
+    </linearGradient>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#fff1bc"/><stop offset=".55" stop-color="#eabe89"/><stop offset="1" stop-color="#967675"/>
+    </linearGradient>
+    <pattern id="spots" width="27" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="4" r="2" fill="#ffe79f"/><circle cx="14" cy="17" r="3" fill="#ffdc8c"/>
+      <circle cx="24" cy="10" r="1.5" fill="#ffe79f"/><circle cx="9" cy="13" r="1.3" fill="#b2452e"/>
+    </pattern>
+    <path id="bulb" d="M247 125C224 122 205 111 190 91C177 73 167 47 184 32C203 14 248 20 273 45C287 59 286 72 302 77C322 81 326 97 326 110L346 133L252 152Z"/>
+    <g id="fish" fill="#7ac4bb">
+      <path d="M0 3Q22-15 53-2L69-10L64 0L71 8L53 3Q25 14 0 3Z"/>
+      <path d="M20-5L43-12L39-4Z"/><circle cx="10" cy="1" r="1.8" fill="#0b3e4c"/>
+    </g>
+    <g id="weed">
+      <path d="M0 0Q5-75-9-123" stroke="#65b29e" stroke-width="3"/>
+      <path d="M1-20C2-69-48-55-40-91C-53-63-17-27 1-20ZM-3-52C-6-79 43-81 35-127C56-87 0-66-3-52ZM-6-90C-28-102-45-128-41-152C-38-127-8-124-6-90ZM-6-107C-22-140 13-158 0-192C28-146-3-140-6-107ZM0-4C2-49 49-43 46-89C68-38 5-29 0-4Z" fill="#4b9987"/>
+    </g>
+    <linearGradient id="sandFade" x2="0" y2="1">
+      <stop offset=".91" stop-color="white"/><stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <mask id="fade"><path d="M0 0H680V300H0Z" fill="url(#sandFade)"/></mask>
+  </defs>
+
+  <!-- Shallow water and eelgrass -->
+  <g opacity=".58">
+    <use href="#fish" transform="translate(44 111) rotate(-9) scale(.8)"/>
+    <use href="#fish" transform="translate(100 77) rotate(-9) scale(.58)"/>
+    <use href="#fish" transform="translate(98 138) rotate(-9) scale(.5)"/>
+    <use href="#fish" transform="translate(520 75) rotate(6) scale(.62)"/>
+    <use href="#fish" transform="translate(578 108) rotate(6) scale(.44)"/>
+    <use href="#fish" transform="translate(552 49) rotate(6) scale(.44)"/>
+  </g>
+  <g stroke="#9cddce" stroke-width="1.6" opacity=".8">
+    <circle cx="326" cy="58" r="5"/><circle cx="337" cy="40" r="8"/><circle cx="319" cy="24" r="3"/>
+    <circle cx="552" cy="167" r="8"/><circle cx="569" cy="151" r="4"/><circle cx="554" cy="129" r="2"/>
+    <circle cx="78" cy="189" r="4"/><circle cx="63" cy="169" r="2"/>
+  </g>
+  <g mask="url(#fade)">
+  <use href="#weed" transform="translate(638 314) rotate(-7) scale(1.1)" opacity=".72"/>
+  <use href="#weed" transform="translate(602 310) rotate(-16) scale(.64)" opacity=".7"/>
+  <use href="#weed" transform="translate(48 316) rotate(-14) scale(.66)" opacity=".65"/>
+  <path d="M12 260C72 270 137 254 215 270C329 294 367 246 464 251C515 254 566 238 680 244V300H0Z" fill="#12616a"/>
+  <path d="M0 266C128 262 148 314 299 278C397 255 493 255 537 262C594 272 644 251 680 253V300H0Z" fill="#093c4c"/>
+  <path d="M52 280H132M368 278H438M416 285H528M568 271H660M230 283H311" stroke="#4f9691" stroke-width="2" stroke-linecap="round"/>
+
+  </g>
+
+  <!-- Far arms curl behind the mantle -->
+  <g stroke="#8c3430" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M276 112C339 92 373 124 383 66C391 14 448 11 465 49C477 83 447 103 428 87C411 72 425 47 441 58C431 58 424 68 431 76C445 90 468 65 450 45C430 24 402 38 404 72C406 140 349 157 294 155Z" fill="#cb492f"/>
+    <path d="M252 116C217 126 213 165 174 153C143 145 147 109 168 109C185 110 191 132 171 135C179 130 177 117 167 121C155 125 166 150 190 138C218 123 215 98 254 96Z" fill="#bd3c30"/>
+    <path d="M296 134C344 150 389 136 434 115C476 95 523 99 534 132C545 164 517 181 500 162C488 148 501 132 513 139C504 140 501 150 509 155C521 161 529 144 517 129C491 103 460 127 426 151C389 177 337 190 295 163Z" fill="#de5336"/>
+    <path d="M279 127C238 165 264 208 222 229C188 246 153 223 171 201C179 191 199 198 195 211C192 203 181 204 180 211C178 224 210 226 223 203C240 172 214 138 252 115Z" fill="#eb6038"/>
+  </g>
+  <path d="M329 139C380 136 395 104 395 69C395 37 421 19 444 31M180 231C214 246 240 212 240 170M389 163C434 146 467 102 502 115" stroke="#ffca83" stroke-width="5" stroke-dasharray=".7 8" stroke-linecap="round"/>
+
+  <!-- Head, mantle texture and one visible eye -->
+  <use href="#bulb" fill="url(#mantle)" stroke="#a33732" stroke-width="1.8"/>
+  <use href="#bulb" fill="url(#spots)" opacity=".43"/>
+  <path d="M188 37Q218 11 263 43Q216 25 188 48ZM195 83Q217 114 253 112Q206 126 195 83Z" fill="#ffc781"/>
+  <path d="M267 109Q261 93 283 81Q261 83 255 101Z" fill="#ac3b31"/>
+  <path d="M276 102C279 79 314 77 316 100Q299 119 276 102Z" fill="#173746" stroke="#ffc583" stroke-width="3"/>
+  <ellipse cx="295" cy="97" rx="14" ry="11" fill="#ffd783"/>
+  <path d="M282 99Q294 88 310 96Q301 104 282 99Z" fill="#102b3e"/>
+  <circle cx="290" cy="92" r="3" fill="#fff4d5"/>
+
+  <!-- Near arms, webbing and pale sucker rows -->
+  <g fill="url(#arm)" stroke-linejoin="round">
+    <path d="M243 116Q284 121 302 105Q308 165 269 172C226 181 228 153 189 178C143 208 104 193 111 168C114 155 129 155 131 166C125 160 115 169 124 177C144 193 169 151 202 135C216 128 235 127 243 116Z"/>
+    <path d="M302 111C278 158 350 173 373 183C402 196 399 238 368 234C347 231 357 208 370 213C362 216 365 225 373 222C388 217 377 200 350 198C288 193 265 155 270 131Z"/>
+    <path d="M267 132C275 171 247 200 270 235C301 279 231 287 226 260C223 247 236 241 244 248C233 246 228 258 240 262C264 269 248 243 240 230C213 185 245 171 231 137Z"/>
+    <path d="M306 106Q335 114 371 159C396 190 417 148 449 155C491 164 491 223 457 236C416 252 392 208 418 188C436 175 454 192 448 205C445 187 421 194 424 210C428 234 471 219 460 190C449 161 425 209 381 207C336 205 334 148 273 146Z"/>
+  </g>
+  <g stroke="#a8332e" stroke-width="2.5" stroke-linecap="round">
+    <path d="M296 157C333 168 337 199 374 207M230 161Q210 160 187 179M318 109Q346 122 373 157"/>
+  </g>
+  <path d="M253 144C185 133 156 221 115 179M260 162C225 205 295 264 248 268M318 182Q341 196 363 198M324 133C350 149 350 193 394 187C431 182 462 142 472 193C479 240 405 246 418 204" stroke="#ffc981" stroke-width="6" stroke-dasharray=".6 9" stroke-linecap="round"/>
+  <path d="M262 123Q339 95 353 164Q311 132 272 155Z" fill="url(#spots)" opacity=".65"/>
+
+  <!-- Shell with concentric growth lines -->
+  <g transform="translate(483 198) rotate(-13)">
+    <path d="M0 46C1 28 31 4 56 7Q62-1 69 4Q105 10 112 32Q122 64 77 74C43 80-6 70 0 46Z" fill="url(#shell)" stroke="#673f41" stroke-width="2"/>
+    <g stroke="#895655" stroke-width="2">
+      <path d="M48 9Q69 23 79 8M28 16Q54 47 96 15M14 26Q44 59 105 22M9 31Q44 68 108 28M2 40Q37 80 113 36M1 51Q44 84 110 50"/>
+    </g>
+    <path d="M8 37Q51 62 106 31M34 14Q60 34 90 13M5 52Q45 79 107 46" stroke="#fff2c4" stroke-width="2"/>
+  </g>
+  <path d="M461 262H515M538 252H584M113 249H189M63 260H146" stroke="#69b2a3" stroke-width="2" stroke-linecap="round"/>
+</svg>

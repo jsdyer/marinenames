@@ -84,3 +84,29 @@ export function matchesName(entry,query,alias='') {
   const text=fold([entry.label,alias,r.scientificname,r.valid_name,r.AphiaID,r.family].join(' '));
   return fold(query).split(' ').every(term=>text.includes(term));
 }
+
+// The same species can appear under several historical names. Use the
+// accepted record when it was saved and count each taxon just once.
+export function shelfGroups(anchor,shelf) {
+  const byId=new Map(shelf.map(e=>[e.record.AphiaID,e]));
+  const key=e=>e.record.valid_AphiaID||e.record.AphiaID;
+  const canonical=e=>byId.get(key(e))||e;
+  const others=new Map();
+  for(const e of shelf){
+    if(key(e)===key(anchor)||others.has(key(e)))continue;
+    const entry=canonical(e);
+    others.set(key(e),{entry,ids:new Set(lineage(entry.classification).map(x=>x.id))});
+  }
+  const groups=[];
+  // Adjacent ranks often give exactly the same choices in a small capture.
+  // Retain the most specific label for each distinct set of alternatives.
+  let previous;
+  for(const rank of lineage(canonical(anchor).classification).reverse()){
+    if(rank.name==='Biota'||!Number.isSafeInteger(rank.id)||rank.id<=0)continue;
+    const members=[...others.values()].filter(x=>x.ids.has(rank.id)).map(x=>x.entry);
+    if(!members.length||previous&&members.length===previous.length&&members.every((x,i)=>x===previous[i]))continue;
+    groups.push({...rank,members});
+    previous=members;
+  }
+  return groups;
+}

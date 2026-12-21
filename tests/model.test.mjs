@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {matchesName,sharedGroup,API, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, safeURL, normalizeConfig, validateCapture, csv, createClient} from '../web/model.mjs';
+import {shelfGroups,matchesName,sharedGroup,API, queryInput, searchPath, recordsFromResponse, lineage, acceptedName, safeURL, normalizeConfig, validateCapture, csv, createClient} from '../web/model.mjs';
 const config=JSON.parse(readFileSync(new URL('../web/config.json',import.meta.url)));
 const manifest=JSON.parse(readFileSync(new URL('../web/data/index.json',import.meta.url)));
 const sample=JSON.parse(readFileSync(new URL('../web/'+manifest.captures[0].file.slice(2),import.meta.url)));
@@ -77,4 +77,14 @@ test('API requests omit credentials, keep keys out and use official endpoints',a
  const client=createClient(config,async(url,options)=>{called={url,options};return{ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>sample.records[0].record};});
  const id=sample.records[0].record.AphiaID; const record=await client('AphiaRecordByAphiaID/'+id);assert.equal(record.AphiaID,id);assert.equal(called.url,API+'AphiaRecordByAphiaID/'+id);assert.equal(called.options.credentials,'omit');assert.equal(called.options.referrerPolicy,'no-referrer');
  await assert.rejects(client('https://elsewhere.invalid/'),/Unsupported/);
+});
+
+test('saved group browsing collapses repeated ranks and earlier names but keeps distinct branches',()=>{
+ const entry=(id,accepted,ids)=>({record:{AphiaID:id,valid_AphiaID:accepted},
+   classification:[1,...ids].reduceRight((child,n)=>({AphiaID:n,scientificname:n===1?'Biota':'G'+n,child}),null)});
+ const shelf=[entry(40,40,[2,3,4]),entry(41,40,[2,5]),entry(50,50,[2,3,4]),entry(51,50,[2]),entry(60,60,[2,6]),entry(70,70,[])];
+ const groups=shelfGroups(shelf[1],shelf);
+ assert.deepEqual(groups.map(g=>[g.id,g.members.map(e=>e.record.AphiaID)]),[[4,[50]],[2,[50,60]]]);
+ assert.deepEqual(shelfGroups(shelf[5],shelf),[]);
+ assert.deepEqual(shelfGroups(shelf[0],shelf.slice(0,2)),[]);
 });

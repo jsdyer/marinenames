@@ -35,6 +35,17 @@ def main():
                 assert page.locator('.sides').evaluate("el=>getComputedStyle(el).display==='grid'")
                 assert page.locator('#results .name-card').count()==len(capture['records'])
                 assert page.locator('#detail h2').inner_text()==example['record']['scientificname']
+                page.click('#branch-title')
+                assert 'Mollusca' in page.inner_text('#branch-group option:checked')
+                page.locator('#relatives button').filter(has_text='Blue mussel').first.click()
+                assert page.inner_text('#second option:checked')=='Blue mussel'
+                assert page.evaluate("document.activeElement.id==='comparison'")
+                assert page.locator('#branch').evaluate('el=>el.open')
+                pair=page.locator('#pair-link').get_attribute('href')
+                page.reload()
+                page.locator('#detail h2').wait_for()
+                assert page.locator('#pair-link').get_attribute('href')==pair
+                assert page.inner_text('#second option:checked')=='Blue mussel'
                 page.locator('#tours button').last.click()
                 shared=page.locator('#pair-link').get_attribute('href')
                 page.reload()
@@ -53,6 +64,9 @@ def main():
                 page.locator('#results .name-card').nth(1).click()
                 page.wait_for_function("name=>document.querySelector('#detail h2').textContent===name",arg=capture['records'][1]['record']['scientificname'])
                 assert page.locator('#detail h2').inner_text()==capture['records'][1]['record']['scientificname']
+                page.get_by_role('button',name='Use as first name',exact=True).click()
+                assert page.input_value('#first')==str(capture['records'][1]['record']['AphiaID'])
+                page.select_option('#first',str(example['record']['AphiaID']))
                 with page.expect_download() as event:page.get_by_role('button',name='Save record JSON',exact=True).click()
                 assert event.value.suggested_filename.endswith('.json')
                 def api(route):

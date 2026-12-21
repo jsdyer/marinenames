@@ -7,7 +7,17 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><a href="#method">Sources &amp; method <span aria-hidden="true">↘</span></a></header>
 <main id="main">
-<section class="hero" aria-labelledby="title"><div><p class="eyebrow">THE COASTAL REFERENCE DESK</p><h1 id="title">Marine <em>Names.</em></h1><p class="intro">Choose two coasts to find species recorded in both places, compare marine names or follow one species through time.</p></div><div class="specimen-mark" aria-hidden="true"><svg viewBox="0 0 300 240"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M150 210C-10 140 20 10 150 25C280 10 310 140 150 210Z"/><path d="M150 210C32 118 59 19 150 25C241 19 268 118 150 210Z"/><path d="M150 210C70 110 89 22 150 25C211 22 230 110 150 210Z"/><path d="M150 210C107 108 117 24 150 25C183 24 193 108 150 210Z"/><path d="M150 210V25M55 73Q150 106 245 73M41 109Q150 150 259 109M65 151Q150 177 235 151"/></g></svg><span>NAME · CLASSIFY · CONNECT</span></div></section>
+<section class="hero" aria-labelledby="title">
+ <div class="identity">
+  <p class="eyebrow">Coastal field guide</p>
+  <h1 id="title">Marine <em>Names</em></h1>
+ </div>
+ <div class="tide" aria-hidden="true"></div>
+ <div class="preface">
+  <p class="intro">Compare two names, find species recorded on both coasts or trace one through time.</p>
+  <p class="account" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
+ </div>
+</section>
 <nav class="desk-tabs" aria-label="Explore Marine Names"><a href="#explore" id="names-tab" aria-current="page">Compare names</a><a href="#coasts" id="coasts-tab">Compare coasts</a><a href="#species" id="species-tab">What lives here?</a></nav>
 <section class="explore" id="coasts" hidden aria-labelledby="coasts-title">
  <div class="explore-head"><h2 id="coasts-title">Where did people record this species?</h2><a href="#lookup">Find another name in WoRMS ↓</a></div>
@@ -69,9 +79,16 @@
 <div id="names-view">
 <section class="explore" aria-labelledby="compare-title" id="explore" hidden>
  <div class="explore-head"><h2 id="compare-title">What do they have in common?</h2><a href="#lookup">Search the full register ↓</a></div>
- <div id="tours" aria-label="Try a pair"></div>
  <div class="pickers"><label>Start with<select id="first"></select></label><label>Compare with<select id="second"></select></label></div>
- <div id="comparison" aria-live="polite"></div>
+ <div id="tours" aria-label="Try a pair"></div>
+ <div id="comparison" aria-live="polite" tabindex="-1"></div>
+ <details id="branch" hidden>
+  <summary id="branch-title"></summary>
+  <p id="branch-note">Choose a group to see other members on this shelf. Earlier names count once under their accepted record when available.</p>
+  <label for="branch-group">Shared group</label>
+  <select id="branch-group" aria-describedby="branch-note"></select>
+  <div id="relatives" role="group" aria-label="Choose the second name"></div>
+ </details>
  <div class="explore-foot"><span id="edition"></span><span><a id="pair-link">Pair link</a> <button id="copy-pair">Copy pair link</button></span></div>
 </section>
 <section class="lookup" id="lookup" aria-labelledby="search-title"><div class="lookup-heading"><span class="section-no">LIVE LOOKUP</span><h2 id="search-title">Search the full marine register</h2><p>Enter a scientific name or its record number (AphiaID). For common names, <a href="#shelf">browse the saved examples</a>.</p></div><form id="search-form"><label class="sr-only" for="query">Scientific name or AphiaID</label><div class="search-row"><input id="query" maxlength="200" placeholder="e.g. Mytilus edulis or 140480" autocomplete="off" spellcheck="false" required><button id="search" type="submit">Search WoRMS <span aria-hidden="true">↗</span></button></div><div class="search-options"><label><input id="partial" type="checkbox"> Names starting with my search</label><label><input id="marine-only" type="checkbox" checked> Marine taxa only</label><label><input id="extant-only" type="checkbox"> Living taxa only</label></div></form><p class="privacy-note">Searching sends the name or ID to WoRMS. Saved examples and imported files open locally.</p></section>

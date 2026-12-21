@@ -13,6 +13,8 @@ In What lives here? choose Mammals to see shared Vancouver and Halifax species. 
 
 ## Use the tool
 
+Open **Explore groups** below a pair to keep the first name and choose another member of a shared group. For example, start with the giant Pacific octopus and look for the blue mussel among the molluscs. Each count covers other taxa in the selected capture. A species with an earlier name appears once, using its accepted record where available. When several consecutive ranks give the same options, the most specific label is shown. Browse a different capture to see its own choices. You can also filter the shelf, open a saved record and use it on either side of your comparison. Both paths reuse the existing pair link and work without a live lookup.
+
 - Begin with the comparison. The December 4, 2026 edition has 23 name records for 21 accepted species, including earlier names for the Dungeness crab and giant Pacific octopus. The five questions are editorial introductions. The common labels are aids to browsing and can vary by region.
 - Choose any pair. The diagram matches numeric WoRMS identifiers along the classification paths and displays the most specific shared group below the root. It uses the accepted record when that record is on the same shelf. This is a taxonomic comparison. It does not estimate genetic distance or when groups diverged. Open either side to read its full classification and linked evidence.
 - **Copy pair link** includes only the two public record IDs and the saved edition. Common-name filtering searches the list on screen, including configured aliases. The full live register accepts scientific names or IDs.
